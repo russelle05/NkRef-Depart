@@ -1,0 +1,50 @@
+[2026-12-06 18:04:18.025] [WRN] [default] [NkContextFactory.cpp:46 in Create] -> [NkContextFactory][DBG] Create begin api=OpenGL
+[2026-12-06 18:04:18.025] [INF] [default] [NkGpuPolicy.cpp:114 in ApplyPreContext] -> [NkGpuPolicy] api=OpenGL pref=Default vendor=Any adapterIndex=-1
+[2026-12-06 18:04:18.026] [WRN] [default] [NkContextFactory.cpp:95 in Create] -> [NkContextFactory][DBG] Context allocated ptr=0x238076ba668
+[2026-12-06 18:04:18.026] [WRN] [default] [NkContextFactory.cpp:97 in Create] -> [NkContextFactory][DBG] Initialize begin
+[2026-12-06 18:04:18.027] [WRN] [default] [NkOpenGLContext.cpp:232 in Initialize] -> [NkOpenGL][DBG] Initialize enter
+[2026-12-06 18:04:18.028] [WRN] [default] [NkOpenGLContext.cpp:237 in Initialize] -> [NkOpenGL][DBG] before mDesc copy
+[2026-12-06 18:04:18.029] [WRN] [default] [NkOpenGLContext.cpp:239 in Initialize] -> [NkOpenGL][DBG] after mDesc copy
+[2026-12-06 18:04:18.029] [WRN] [default] [NkOpenGLContext.cpp:259 in Initialize] -> [NkOpenGL][DBG] surface valid=1 1280x800
+[2026-12-06 18:04:18.917] [INF] [default] [NkOpenGLContext.cpp:918 in InitWGL] -> [NkOpenGL] WGL OK (GL 4.6 Core)
+
+[2026-12-06 18:04:18.918] [INF] [default] [NkOpenGLContext.cpp:335 in Initialize] -> [NkOpenGL] Ready - NVIDIA GeForce 940MX/PCIe/SSE2 | 4.6.0 NVIDIA 516.54 | NVIDIA Corporation
+
+[2026-12-06 18:04:18.918] [WRN] [default] [NkContextFactory.cpp:103 in Create] -> [NkContextFactory][DBG] Initialize success
+[2026-12-06 18:04:18.919] [INF] [default] [NkContextFactory.cpp:105 in Create] -> [NkContextFactory] Context created: OpenGL
+
+[2026-12-06 18:04:18.919] [INF] [default] [NkRenderer2DFactory.cpp:39 in Create] -> [NkRenderer2DFactory] Creating 2D renderer for API: OpenGL
+[2026-12-06 18:04:19.103] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=1 h=1 rgba=0xc463afbfa4 -> id=1
+[2026-12-06 18:04:19.104] [INF] [default] [NkOpenGLRenderer2D.cpp:435 in Initialize] -> [NkGL2D] Initialized (white tex=1)
+[2026-12-06 18:04:19.105] [INF] [default] [NkRenderer2DFactory.cpp:102 in Create] -> [NkRenderer2DFactory] 2D renderer created: OpenGL
+[2026-12-06 18:04:19.119] [INF] [default] [NkFontEmbedded.cpp:20475 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 17px
+
+[2026-12-06 18:04:19.143] [INF] [default] [NkFontEmbedded.cpp:20475 in AddToAtlas] -> [NkFontEmbedded] Police 'DejaVuSansMono' chargee : 17px
+
+[2026-12-06 18:04:19.156] [INF] [default] [NkFontAtlas.cpp:621 in Build] -> [NkFontAtlas] Build():884 glyphes rasterises, atlas 1024x1024, 912 points non nuls
+
+[2026-12-06 18:04:19.198] [WRN] [default] [NkOpenGLRenderer2D.cpp:811 in CreateGLTexture] -> [NkGL2D] texture 1024x1024 : AUCUN pixel visible dans toute l'image
+
+[2026-12-06 18:04:19.201] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=1024 h=1024 rgba=0x23813bc3050 -> id=2
+[2026-12-06 18:04:19.203] [INF] [default] [NkOpenGLRenderer2D.cpp:825 in UpdateGLTexture] -> [NkGL2D] UpdateGLTexture id=2 rect=(0,0,1024,1024)
+[2026-12-06 18:04:19.227] [INF] [default] [NkFontEmbedded.cpp:20475 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 20px
+
+[2026-12-06 18:04:19.230] [INF] [default] [NkFontAtlas.cpp:621 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 224 points non nuls
+
+[2026-12-06 18:04:19.237] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x23813bca050 -> id=3
+[2026-12-06 18:04:19.250] [INF] [default] [NkFontEmbedded.cpp:20475 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 16px
+
+[2026-12-06 18:04:19.252] [INF] [default] [NkFontAtlas.cpp:621 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 156 points non nuls
+
+[2026-12-06 18:04:19.259] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x23813bc5050 -> id=4
+[2026-12-06 18:04:44.541] [INF] [default] [NkFontEmbedded.cpp:20475 in AddToAtlas] -> [NkFontEmbedded] Police 'DroidSans' chargee : 15px
+
+[2026-12-06 18:04:44.544] [INF] [default] [NkFontAtlas.cpp:621 in Build] -> [NkFontAtlas] Build():190 glyphes rasterises, atlas 512x512, 118 points non nuls
+
+[2026-12-06 18:04:44.555] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=512 h=512 rgba=0x2381a30d050 -> id=5
+[2026-12-06 18:06:13.290] [INF] [default] [main.cpp:782 in operator()] -> [NkRef] presse-papiers : pas d'image
+[2026-12-06 18:06:30.656] [INF] [default] [main.cpp:782 in operator()] -> [NkRef] presse-papiers : pas d'image
+[2026-12-06 18:06:37.588] [INF] [default] [main.cpp:782 in operator()] -> [NkRef] presse-papiers : pas d'image
+[2026-12-06 18:06:38.071] [INF] [default] [main.cpp:782 in operator()] -> [NkRef] presse-papiers : pas d'image
+[2026-12-06 18:06:53.674] [INF] [default] [NkOpenGLRenderer2D.cpp:820 in CreateGLTexture] -> [NkGL2D] CreateGLTexture w=500 h=333 rgba=0x2381c599fe0 -> id=6
+[2026-12-06 18:06:53.674] [INF] [default] [main.cpp:774 in operator()] -> [NkRef] image posee : %s (%ux%u)
