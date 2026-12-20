@@ -1,0 +1,11 @@
+# version et compatibilite
+
+- signature magique NKRF (octets 'N', 'K', 'R', 'F' ) qui est verifier a l'ouverture
+- NUmero de version d'origine : 1 (version = 1u) comme l'indique le fichier NkRefFile .
+- Fichier temoin pris au depart est src/NkRef/tests/ancienne_planche2.nkref (dans laquelle j'ai mis trois images et ensuite deplacer une d'entre elle puis enregistrer)
+d'apres le code de NkRefFile, toute modification de la structure devra incrementerle numero de version et preserver le test d'ouverture de la planche creer.
+QU'EST CE QUI EST CONCERVER LORSQU'ON ENREGISTRE? 
+- les coordonnees de la camera, le niveau de zoom, le mode par defaut (qui est sombre), l'affichage de la grille, le nombre d'elements et leur position ,coordonnees de position, l'echelle la rotation , la taille de l'image et ses octets, le nombre de point, les strockes
+QU'EST CE QUI EST PERDU (LORS DE LA FERMETURE ET LA REOUVERTURE)
+-la selection courante de l'artiste (comme c'est le cas pour le cadre orange de selection actif) n'est pas enregistrer ni restaurer lorsqu'on reouvre la planche.
+-l'historique d'action de l'artiste n'est pas conserver , et seul les octets brutes des fichiers sont stocker
