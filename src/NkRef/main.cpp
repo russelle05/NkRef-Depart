@@ -67,7 +67,8 @@
 #include "NkRef/NkRefBoard.h"
 #include "NkRef/NkRefFile.h"
 #include "NkRef/NkRefNet.h"
-
+#include "NkRef/NkRefRecovery.h"
+#include "NkRef/NkRefHistory.h"
 // (01/12/2026) Plus aucune bibliothèque standard dans NkRef : le dépôt de départ du projet de décembre d'AN 2
 // impose « aucune bibliothèque standard, nulle part ». Les trois en-têtes d'avant, gardés pour mémoire :
 //   #include <cstdio>  // snprintf, printf  -> NkSnprintf, NkPrintfSortie
@@ -601,6 +602,7 @@ int nkmain(const NkEntryState &state) {
 
     nkref::NkRefView view;
     nkref::NkRefBoard board;
+    nkref::NkRefHistory boardHistory;
     // Textures GPU, INDEX ALIGNÉ sur board.items (cf. en-tête du fichier).
     NkVector<NkTexture *> textures;
     // Les OCTETS SOURCE de chaque image (fichier d'origine intact, ou PNG
@@ -612,6 +614,8 @@ int nkmain(const NkEntryState &state) {
     // ── La planche en tant que FICHIER ──────────────────────────────────────
     NkString boardPath;         // vide = « sans titre »
     bool boardDirty = false; // l'étoile du titre (indicateur non-enregistré)
+    const char *autosavePath = ".nkref_autosave.nkref";
+    nkentseu::uint32 autosaveTicks = 0u;
     NkVector<NkString> recents;
 
     // ── NKGui : le panneau de propriétés escamotable ────────────────────────
@@ -1052,6 +1056,8 @@ int nkmain(const NkEntryState &state) {
         }
         boardPath = path;
         boardDirty = false;
+        autosaveTicks = 0u;
+        boardHistory.Reset(board);
         titleCooldown = 0;
         addRecent(path);
         NkPrintfSortie("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
@@ -1141,6 +1147,7 @@ int nkmain(const NkEntryState &state) {
         boardPath = path;
         boardDirty = false;
         titleCooldown = 0;
+        boardHistory.Reset(board);
         addRecent(path);
         NkPrintfSortie("[NkRef] planche ouverte <- %s (%u images)\n", path.CStr(), (unsigned)board.items.Size());
         return true;
@@ -1186,6 +1193,7 @@ int nkmain(const NkEntryState &state) {
         boardPath = NkString();
         boardDirty = false;
         titleCooldown = 0;
+        boardHistory.Reset(board);
     };
 
     // Position pixel de la poignée de rotation de l'item actif (au-dessus du
@@ -1446,7 +1454,16 @@ int nkmain(const NkEntryState &state) {
                         doSaveAs();
                     else
                         doSave();
-                } else if (k == NkKey::NK_O && ctrl) {
+                } else if (k == NkKey::NK_Z && ctrl) {
+                                    const bool shift = kp->GetModifiers().shift;
+                                    if (shift) {
+                                        boardHistory.Redo(board, boardDirty);
+                                    } else {
+                                        boardHistory.Undo(board, boardDirty);
+                                    }
+                } else if (k == NkKey::NK_Y && ctrl) {
+                        boardHistory.Redo(board, boardDirty); 
+                }else if (k == NkKey::NK_O && ctrl) {
                     doOpen();
                 } else if (k == NkKey::NK_K && ctrl) {
                     doNew(); // Nouvelle planche — Ctrl+K, comme PureRef (New Scene)
@@ -2297,7 +2314,32 @@ int nkmain(const NkEntryState &state) {
             window.SetTitle(windowTitle); // barre des tâches / Alt+Tab
             titleCooldown = 15;
         }
-
+        if (boardDirty) {
+                    ++autosaveTicks;
+                    if (nkref::NkRefShouldAutosave(boardDirty, autosaveTicks)) {
+                        nkentseu::NkVector<nkref::NkRefFileImage> autoImgs;
+                        autoImgs.Reserve(board.items.Size());
+                        for (usize i = 0; i < board.items.Size(); ++i) {
+                            nkref::NkRefFileImage im;
+                            if (i < sources.Size()) {
+                                im.data = sources[i].Data();
+                                im.size = sources[i].Size();
+                            }
+                            autoImgs.PushBack(im);
+                        }
+                        nkentseu::NkVector<nkref::uint8> autoOut;
+                        nkref::NkRefSerialize(autoOut, board, autoImgs.Data(), view, darkTheme, showGrid);
+                        NkVector<nk_uint8> autoBytes;
+                        autoBytes.Resize(autoOut.Size());
+                        for (usize i = 0; i < autoOut.Size(); ++i)
+                            autoBytes[i] = autoOut[i];
+                        if (NkFile::WriteAllBytes(autosavePath, autoBytes)) {
+                            autosaveTicks = 0u;
+                        }
+                    }
+                } else {
+                    autosaveTicks = 0u;
+                }
         // ── Crochets d'agent : capture et sortie à la frame demandée ────────
         ++agentFrame;
         for (int32 s = 0; s < agent.shotCount; ++s) {

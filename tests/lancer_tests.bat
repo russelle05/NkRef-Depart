@@ -2,6 +2,7 @@
 setlocal enabledelayedexpansion
 
 set "FAIL=0"
+set "NK_LIB_DIR=kits\NKCanvasReseau\lib\Debug-Windows"
 
 if not exist "tests\build" mkdir "tests\build"
 
@@ -9,17 +10,18 @@ echo ==========================================
 echo 1. Compilation des tests
 echo ==========================================
 
-REM Adapte les chemins -I selon l'emplacement de ton kit Nkentseu si necessaire
 for %%F in (tests\test_*.cpp) do (
-    clang++ -std=c++17 -fno-exceptions -fno-rtti -Isrc %%F -o tests\build\%%~nF.exe
+    clang++ -std=c++17 -fno-exceptions -fno-rtti -Isrc -Ikits\NKCanvasReseau\include ^
+        "%%F" ^
+        "%NK_LIB_DIR%\NKContainers.lib" ^
+        "%NK_LIB_DIR%\NKCore.lib" ^
+        "%NK_LIB_DIR%\NKMemory.lib" ^
+        "%NK_LIB_DIR%\NKPlatform.lib" ^
+        -o "tests\build\%%~nF.exe"
     if errorlevel 1 (
         echo [ERREUR COMPILATION] %%F
         exit /b 1
     )
-)
-if errorlevel 1 (
-    echo [ERREUR COMPILATION] tests\test_zoom_net.cpp
-    exit /b 1
 )
 
 echo ==========================================

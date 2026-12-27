@@ -1,21 +1,49 @@
 // tests/test_format_nkref.cpp
-// Une planche de la version d'origine (v1) doit rester reconnue.
+#include "NkRef/NkRefFile.h"
+
 namespace {
-
-bool EnteteValide(const unsigned char *d, unsigned long n, unsigned versionMax) {
-    if (n < 8) return false;
-    if (d[0] != 'N' || d[1] != 'K' || d[2] != 'R' || d[3] != 'F') return false;
-    const unsigned v = d[4] | (d[5] << 8) | (d[6] << 16) | ((unsigned)d[7] << 24);
-    return v >= 1u && v <= versionMax;
+void PushU32(nkentseu::NkVector<nkref::uint8> &out, nkentseu::uint32 v) {
+    const nkentseu::uint8 *p = reinterpret_cast<const nkentseu::uint8 *>(&v);
+    for (int i = 0; i < 4; ++i) out.PushBack(p[i]);
 }
-
+void PushF32(nkentseu::NkVector<nkref::uint8> &out, float v) {
+    const nkentseu::uint8 *p = reinterpret_cast<const nkentseu::uint8 *>(&v);
+    for (int i = 0; i < 4; ++i) out.PushBack(p[i]);
+}
 } // namespace
 
 int main() {
-    const unsigned char planche_v1[8] = {'N', 'K', 'R', 'F', 1, 0, 0, 0};
-    if (!EnteteValide(planche_v1, 8, 1u)) return 1;
+    using namespace nkref;
 
-    const unsigned char mauvais[8] = {'X', 'K', 'R', 'F', 1, 0, 0, 0};
-    if (EnteteValide(mauvais, 8, 1u)) return 2;
+    // 1. Vraie planche v1 minimale (0 item, 0 stroke) lue par NkRefDeserialize
+    NkVector<uint8> v1;
+    v1.PushBack('N'); v1.PushBack('K'); v1.PushBack('R'); v1.PushBack('F');
+    PushU32(v1, 1u);          // version 1
+    PushF32(v1, 0.0f);        // view.center.x
+    PushF32(v1, 0.0f);        // view.center.y
+    PushF32(v1, 1.5f);        // view.zoom
+    v1.PushBack(1u);          // darkTheme
+    v1.PushBack(0u);          // showGrid (0 = visible)
+    v1.PushBack(0u); v1.PushBack(0u);
+    PushU32(v1, 0u);          // nItems
+    PushU32(v1, 0u);          // nStrokes
+
+    NkVector<NkRefLoadedItem> items;
+    NkVector<NkRefStroke> strokes;
+    NkRefView view;
+    bool dark = false;
+    bool showGrid = false;
+
+    if (!NkRefDeserialize(v1.Data(), v1.Size(), items, strokes, view, dark, showGrid))
+        return 1;
+    if (!dark || !showGrid || view.zoom != 1.5f)
+        return 2;
+
+    // 2. Version non supportee (ex. v99) -> doit etre rejetee par NkRefDeserialize
+    NkVector<uint8> v99 = v1;
+    v99[4] = 99u; v99[5] = 0u; v99[6] = 0u; v99[7] = 0u;
+    if (NkRefDeserialize(v99.Data(), v99.Size(), items, strokes, view, dark, showGrid))
+        return 3;
+
     return 0;
 }
