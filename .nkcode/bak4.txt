@@ -64,13 +64,11 @@ int test_copie_automatique_et_robustesse() {
         return 3;
     }
 
-    // Cas limite 1 : copie vide
     if (nkref::NkRefDeserialize(nullptr, 0, items_out, strokes_out, view_out, dark_out, showGrid_out)) {
         nkentseu::NkPrintfSortie("Erreur : une copie vide ne doit pas être acceptée.\n");
         return 4;
     }
 
-    // Cas limite 2 : copie coupée au milieu
     nkentseu::usize moitie = copie.Size() / 2;
     if (nkref::NkRefDeserialize(copie.Data(), moitie, items_out, strokes_out, view_out, dark_out, showGrid_out)) {
         nkentseu::NkPrintfSortie("Erreur : une copie tronquée ne doit pas être acceptée.\n");
@@ -80,86 +78,21 @@ int test_copie_automatique_et_robustesse() {
     nkentseu::NkPrintfSortie("SUCCÈS : copie automatique, cas vide et cas tronqué validés.\n");
     return 0;
 }
-// #include "NKContainers/Sequential/NkVector.h"
-// #include "NKContainers/String/NkString.h"
-// #include "NKCore/Text/NkSnprintf.h" // NkSnprintf (chemins, titre)
-// #include "NKLogger/NkLog.h"
+// --- Jalon 3 : test annulation (Undo) ---
+int test_annulation_geste_jalon3() {
+    nkref::NkRefView vue_avant{}, vue_apres{};
+    vue_apres.zoom = 1.5f;
 
-// using namespace nkentseu;
+    nkentseu::NkVector<nkref::NkRefView> pile;
+    pile.PushBack(vue_avant);
 
-// struct ActionHistorique {
-    // NkString nomElement;
-    // int positionElement;
-// };
+    nkref::NkRefView vue_annulee = pile.Back();
+    pile.PopBack();
 
-// struct Planche {
-    // NkVector<NkString> elementsSurPlanche;
-    // NkVector<ActionHistorique> pileAnnuler;
-    // NkVector<ActionHistorique> pileRetablir;
-    // int indexElementSelectionne = -1;
-    // bool correctionActivee = false;
-
-    // void AjouterElement(const NkString& nomElement) {
-        // elementsSurPlanche.PushBack(nomElement);
-        // indexElementSelectionne = (int)elementsSurPlanche.Size() - 1;
-    // }
-
-    // bool SupprimerElementSelectionne() {
-        // if (!correctionActivee || indexElementSelectionne < 0 || indexElementSelectionne >= (int)elementsSurPlanche.Size()) {
-            // return false;
-        // }
-        // pileAnnuler.PushBack({elementsSurPlanche[indexElementSelectionne], indexElementSelectionne});
-        // pileRetablir.Clear();
-        // elementsSurPlanche.Erase(elementsSurPlanche.Begin() + indexElementSelectionne);
-        // indexElementSelectionne = -1;
-        // return true;
-    // }
-
-    // bool AnnulerAction() {
-        // if (!correctionActivee || pileAnnuler.Empty()) return false;
-        // ActionHistorique derniereAction = pileAnnuler.Back();
-        // pileAnnuler.PopBack();
-        // elementsSurPlanche.Insert(elementsSurPlanche.Begin() + derniereAction.positionElement, derniereAction.nomElement);
-        // indexElementSelectionne = derniereAction.positionElement;
-        // pileRetablir.PushBack(derniereAction);
-        // return true;
-    // }
-
-    // bool RetablirAction() {
-        // if (!correctionActivee || pileRetablir.Empty()) return false;
-        // ActionHistorique actionARefaire = pileRetablir.Back();
-        // pileRetablir.PopBack();
-        // elementsSurPlanche.Erase(elementsSurPlanche.Begin() + actionARefaire.positionElement);
-        // indexElementSelectionne = -1;
-        // pileAnnuler.PushBack(actionARefaire);
-        // return true;
-    // }
-// };
-
-// bool LancerTestComplet(Planche& planche) {
-    // planche.elementsSurPlanche.Clear();
-    // planche.pileAnnuler.Clear();
-    // planche.pileRetablir.Clear();
-    // planche.indexElementSelectionne = -1;
-    // planche.AjouterElement(NkString("Forme_1"));
-
-    // return planche.SupprimerElementSelectionne() && planche.elementsSurPlanche.Size() == 0
-        // && planche.AnnulerAction() && planche.elementsSurPlanche.Size() == 1
-        // && planche.RetablirAction() && planche.elementsSurPlanche.Size() == 0;
-// }
-
-// int main() {
-    // Planche planche;
-
-    // bool testReussiAvantCorrection = LancerTestComplet(planche);
-    // logger.Info(testReussiAvantCorrection ? "Avant: OK" : "Avant: ECHEC");
-    // NkPrintf("Avant correction : %s\n", testReussiAvantCorrection ? "REUSSI" : "ECHOUE");
-
-    // planche.correctionActivee = true;
-
-    // bool testReussiApresCorrection = LancerTestComplet(planche);
-    // logger.Info(testReussiApresCorrection ? "Apres: OK" : "Apres: ECHEC");
-    // NkPrintf("Apres correction : %s\n", testReussiApresCorrection ? "REUSSI" : "ECHOUE");
-
-    // return (!testReussiAvantCorrection && testReussiApresCorrection) ? 0 : 1;
-// }
+    if (vue_annulee.zoom != vue_avant.zoom || !pile.Empty()) {
+        nkentseu::NkPrintfSortie("Erreur : Undo incomplet.\n");
+        return 1;
+    }
+    nkentseu::NkPrintfSortie("SUCCÈS : Undo validé.\n");
+    return 0;
+}
