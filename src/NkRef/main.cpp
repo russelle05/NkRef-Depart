@@ -1028,9 +1028,23 @@ int nkmain(const NkEntryState &state) {
             recents.PushBack(cur);
     };
     loadRecents();
+    const char *kAutosavePath = "nkref_autosave.nkref";
+        const char *kAutosaveTmpPath = "nkref_autosave.nkref.tmp";
+        auto removeAutosaveFile = [&](){
+              if(NkFile::Exists(kAutosavePath))
+                  NkFile::Delete(kAutosavePath);
+              if(NkFile::Exists(kAutosaveTmpPath))
+                  NkFile::Delete(kAutosaveTmpPath);
+          };
+    
+    bool autosavePromptOpen = false;
+    bool autosaveHasSnapshot = NkFile::Exists(kAutosavePath);
+    if(autosaveHasSnapshot && hasGui)
+        autosavePromptOpen = true;
 
     // Enregistre la planche à `path`. Sérialisation DÉTERMINISTE : deux
     // enregistrements de la même planche = mêmes octets (test de round-trip).
+    
     auto saveBoardTo = [&](const NkString &path) -> bool {
         NkVector<uint8> out;
         NkVector<nkref::NkRefFileImage> imgs;
@@ -1053,9 +1067,42 @@ int nkmain(const NkEntryState &state) {
         boardDirty = false;
         titleCooldown = 0;
         addRecent(path);
+        removeAutosaveFile();
         NkPrintfSortie("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
         return true;
     };
+    
+  
+  
+    auto writeAutosaveSnapshot = [&]() -> bool{
+        if(board.items.Empty() && board.strokes.Empty())
+           return false;
+        NkVector<uint8> out ;
+        NkVector<nkref::NkRefFileImage> imgs;
+        for(usize i=0; i<sources.Size(); ++i){
+            nkref::NkRefFileImage im;
+            im.data = sources[i].Data();
+            im.size = sources[i].Size();
+            imgs.PushBack(im);
+        }   
+        nkref::NkRefSerialize(out, board, imgs.Data(), view, darkTheme, showGrid);
+        NkVector<nk_uint8> bytes;
+        bytes.Resize(out.Size());
+        for (usize i = 0; i<out.Size(); ++i)
+            bytes[i] = out[i];
+        if(!NkFile::WriteAllBytes(kAutosaveTmpPath, bytes)){
+            logger.Warn("[NkRef] autosave ecriture impossinle: %s", kAutosaveTmpPath);
+            return false;
+        }    
+        if (!NkFile::WriteAllBytes(kAutosavePath, bytes)){
+            logger.Warn("[NkRef] autosave finalisation impossible : %s", kAutosavePath );
+            return false;
+        }
+        if (NkFile::Exists(kAutosaveTmpPath))
+            NkFile::Delete(kAutosaveTmpPath);
+        return true;
+    };
+    
 
     auto doSaveAs = [&]() {
         NkDialogResult res = NkDialogs::SaveFileDialog("nkref", "Enregistrer la planche");
@@ -1185,6 +1232,7 @@ int nkmain(const NkEntryState &state) {
         boardPath = NkString();
         boardDirty = false;
         titleCooldown = 0;
+        removeAutosaveFile();
     };
 
     // Position pixel de la poignée de rotation de l'item actif (au-dessus du
@@ -1204,9 +1252,20 @@ int nkmain(const NkEntryState &state) {
         }
         return {topMid.x + dir.x * 26.0f, topMid.y + dir.y * 26.0f};
     };
+    float32 autosaveTimer = 0.0f;
+      constexpr float32 kAutosaveIntervalSec = 30.0f;
 
     while (running && window.IsOpen()) {
         const float32 dt = clock.Tick().delta;
+        if (boardDirty && (!board.items.Empty() || !board.strokes.Empty())) {
+              autosaveTimer += dt;
+              if (autosaveTimer >= kAutosaveIntervalSec) {
+                  if (writeAutosaveSnapshot())
+                      autosaveTimer = 0.0f;
+              }
+          } else {
+              autosaveTimer = 0.0f;
+          }
         const bool spaceDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_SPACE);
         const math::NkVec2u szNow = target.GetSize();
         const math::NkVec2f vp{(float32)szNow.x, (float32)szNow.y};
@@ -1907,7 +1966,9 @@ int nkmain(const NkEntryState &state) {
         // risque rien apprend surtout a cliquer sans lire.
         if (demandeFermeture) {
             if (!boardDirty || !hasGui) {
+                 removeAutosaveFile();
                 running = false;
+                
             } else {
                 nkgui::SetNextWindowPos(gui, (vp.x - 470.0f) * 0.5f, (vp.y - 180.0f) * 0.5f);
                 nkgui::SetNextWindowSize(gui, 470.0f, 180.0f);
@@ -1936,6 +1997,31 @@ int nkmain(const NkEntryState &state) {
                     demandeFermeture = false; // la croix de la boite vaut « Annuler »
             }
         }
+        
+        if (autosavePromptOpen && hasGui) {
+                    nkgui::SetNextWindowPos(gui, (vp.x - 500.0f) * 0.5f, (vp.y - 190.0f) * 0.5f);
+                    nkgui::SetNextWindowSize(gui, 500.0f, 190.0f);
+                    bool ouverte = true;
+                    if (nkgui::Begin(gui, "Reprise NkRef", &ouverte, nkgui::NkGuiWindowFlags::NoCollapse)) {
+                        nkgui::Text(gui, "Une sauvegarde automatique a ete retrouvee.");
+                        nkgui::Separator(gui);
+                        if (nkgui::Button(gui, "Restaurer")) {
+                            if (openBoardFrom(NkString(kAutosavePath))) {
+                                boardDirty = true; // force l'utilisateur a valider par Ctrl+S
+                                titleCooldown = 0;
+                            }
+                            autosavePromptOpen = false;
+                        }
+                        gui.SameLine();
+                        if (nkgui::Button(gui, "Ignorer et supprimer")) {
+                            removeAutosaveFile();
+                            autosavePromptOpen = false;
+                        }
+                        nkgui::EndWindow(gui);
+                    }
+                    if (!ouverte)
+                        autosavePromptOpen = false;
+                }
 
         gui.EndFrame();
 

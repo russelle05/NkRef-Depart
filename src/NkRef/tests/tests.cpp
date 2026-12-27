@@ -1,15 +1,16 @@
 #include "..\NkRefFile.h"
 #include "..\NkRefBoard.h"
-
+#include "NkFileSystem/NkFile.h"
+#include "NKCore/Text/NkSortie.h"
 
 int test_retrocompatibilite_ancienne_planche() {
 
-    nkentseu::NkVector<nkentseu::uint8> data;
-    
-    if (!NkFileLoad("src/NkRef/tests/ancienne_planche2.nkref", data)) {
-        nkentseu::NkPrintf("Erreur : impossible de charger ancienne_planche2.nkref\n");
+    nkentseu::NkVector<nkentseu::uint8> data = nkentseu::NkFile::ReadAllBytes("src/NkRef/tests/ancienne_planche2.nkref");
+    if(data.Empty()){
+        nkentseu::NkPrintfSortie("Erreur: impossible de charger ancienne_planche2.nkref\n");
         return 1;
     }
+    
 
     nkentseu::NkVector<nkref::NkRefLoadedItem> items;
     nkentseu::NkVector<nkref::NkRefStroke> strokes;
@@ -17,14 +18,12 @@ int test_retrocompatibilite_ancienne_planche() {
     bool dark = false;
     bool showGrid = true;
 
-
     bool ok = NkRefDeserialize(data.Data(), data.Size(), items, strokes, view, dark, showGrid);
 
     if (!ok) {
         nkentseu::NkPrintf("Erreur : la désérialisation de l'ancienne planche a échoué.\n");
         return 2;
     }
-
     if (items.Size() != 3) {
         nkentseu::NkPrintf("Erreur : attendu 3 images, trouvé %d\n", (int)items.Size());
         return 3;
